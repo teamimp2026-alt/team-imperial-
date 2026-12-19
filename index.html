@@ -75,7 +75,7 @@ footer{text-align:center;color:#718198;padding:20px;font-size:12px}
 <footer>TEAM IMPERIAL · eFOOTBALL CLUB</footer>
 <script>
 'use strict';
-const SUPABASE_URL = 'https://tqcrgyxdnrjfnoknrkn.supabase.co';
+const SUPABASE_URL = 'https://tqjcrgyxdnrjfnoknrkn.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_6v-MvKTyvapFF-Wn1_C4VQ_95WwUXmS';
 let db = null, currentUser = null, isOwner = false, playersCache = [];
 const $ = id => document.getElementById(id);
@@ -176,35 +176,4 @@ $('matchForm').addEventListener('submit',async e=>{
   $('matchForm').reset();message('matchMessage','Match and player statistics saved.','ok');await loadAll();
  }catch(err){message('matchMessage',err.message,'error');}
 });
-$('ratingForm').addEventListener('submit',async e=>{
- e.preventDefault();clearMessage('ratingMessage');try{
- const month=$('ratingMonth').value+'-01',pid=$('ratingPlayer').value,val=Number($('ratingValue').value);
- const {data:perf}=await db.from('ti_monthly_performance').select('*').eq('player_id',pid).eq('performance_month',month).maybeSingle();
- const played=Number(perf?.matches_played||0),wins=Number(perf?.wins||0),gf=Number(perf?.goals_scored||0),ga=Number(perf?.goals_conceded||0),cs=Number(perf?.clean_sheets||0);
- const auto=played?Math.max(0,Math.min(10,Math.round((5+2*wins/played+gf/(played*2)+cs/played-ga/(played*2))*10)/10)):0;
- const {error}=await db.from('ti_monthly_ratings').upsert({player_id:pid,rating_month:month,auto_rating:auto,owner_override:val},{onConflict:'player_id,rating_month'});if(error)throw error;
- message('ratingMessage',`Rating saved. Auto rating: ${auto}/10; owner rating: ${val}/10.`,'ok');
- }catch(err){message('ratingMessage',err.message,'error');}
-});
-$('awardForm').addEventListener('submit',async e=>{
- e.preventDefault();clearMessage('awardMessage');try{
- const type=$('awardType').value,start=$('awardStart').value,end=$('awardEnd').value;
- if(end<start)throw new Error('Period end must be on or after period start.');
- if(type==='MVP'&&start.slice(0,7)!==end.slice(0,7))throw new Error('MVP period must stay within one month.');
- if(type==='MVP'&&start.slice(-2)!=='01')throw new Error('For MVP, period start must be the first day of the month.');
- if(type==='POTW'&&((new Date(end+'T00:00:00')-new Date(start+'T00:00:00'))/86400000)>6)throw new Error('POTW period can be up to 7 days.');
- const {error}=await db.from('ti_awards').upsert({player_id:$('awardPlayer').value,award_type:type,period_start:start,period_end:end},{onConflict:'period_start,award_type'});if(error)throw error;
- message('awardMessage','Award saved successfully.','ok');await loadAwards();
- }catch(err){message('awardMessage',err.message,'error');}
-});
-async function renamePlayer(id){const p=playersCache.find(x=>x.id===id);const name=prompt('New player name:',p?.player_name||'');if(!name||!name.trim())return;const {error}=await db.from('ti_players').update({player_name:name.trim()}).eq('id',id);if(error)alert(error.message);else await loadPlayers();}
-async function togglePlayer(id,active){if(!confirm(active?'Deactivate this player?':'Reactivate this player?'))return;const {error}=await db.from('ti_players').update({is_active:!active}).eq('id',id);if(error)alert(error.message);else await loadPlayers();}
-async function startApp(){
- try{initClient();await loadAll();const {data:{session}}=await db.auth.getSession();if(session?.user){try{await verifyOwner(session.user);showDashboard(session.user);}catch(e){await db.auth.signOut();}}
- db.auth.onAuthStateChange(async(_event,session)=>{if(session?.user&&!isOwner){try{await verifyOwner(session.user);showDashboard(session.user);}catch(e){message('loginMessage',e.message,'error');}}else if(!session){isOwner=false;currentUser=null;$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');}});
- }catch(err){console.error(err);$('recentMatches').textContent=err.message;$('playersList').textContent=err.message;$('matchList').textContent=err.message;$('awardList').textContent=err.message;}
-}
-startApp();
-</script>
-</body>
-</html>
+$('ratingForm').addEventListener('submit',as
